@@ -1,51 +1,52 @@
 ---
-import Site from '../layouts/Site.astro';
+import { Font } from 'astro:assets';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 ---
 
-<Site
-	title={{ en: 'Michael Hong', zh: '洪致嘉' }}
-	description="Currently making microphysiological systems and coffee. I write here and there."
->
-	<div class="intro i18n" lang="en">
-		<h1>hi, i’m michael</h1>
-		<p>
-			currently making{' '}<a href="https://breaknecklabs.io">microphysiological systems</a>{' '}and{' '}<a
-				href="https://brissta.com">coffee</a
-			>. i{' '}<a href="/blog/">write</a>{' '}here and there.
-		</p>
-	</div>
-
-	<div class="intro i18n" lang="zh-Hans">
-		<h1>嗨，我是洪致嘉</h1>
-		<p>
-			目前在做<a href="https://breaknecklabs.io">微生理系统</a>和<a href="https://brissta.com">咖啡</a>，偶尔在这里<a
-				href="/blog/">写点东西</a
-			>。
-		</p>
-	</div>
-</Site>
-
-<style>
-	.intro p {
-		/* At most 60 characters per line. CSS's `ch` unit is the width of "0", which is
-		   wider than an average Plus Jakarta Sans letter (60ch ≈ 75 real characters),
-		   so the limit is set from the measured average of ~0.46em per character.
-		   Wraps only between words, never mid-word, and balances the lines so no
-		   single word is left dangling. */
-		max-width: 27.5em;
-		margin: 1.25rem auto 0;
-		overflow-wrap: normal;
-		word-break: normal;
-		hyphens: manual;
-		text-wrap: balance;
-		color: var(--ink-soft);
-	}
-
-	/* Chinese has no spaces, so browsers will break between any two characters
-	   (e.g. 咖|啡). keep-all limits breaks to punctuation (after ，) so words and
-	   the name stay whole; break-word only kicks in if a phrase can't fit at all. */
-	.intro[lang='zh-Hans'] :is(h1, p) {
-		word-break: keep-all;
-		overflow-wrap: break-word;
-	}
-</style>
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{SITE_TITLE}</title>
+		<meta name="description" content={SITE_DESCRIPTION} />
+		<meta name="robots" content="noindex" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<Font cssVariable="--font-body" preload={[{ style: 'normal', subset: 'latin' }]} />
+		<Font cssVariable="--font-heading" preload={[{ style: 'normal', subset: 'latin' }]} />
+		<style>
+			:root {
+				color-scheme: light dark;
+				--bg: #fafafa;
+				--fg: #111;
+				--muted: #6b6b6b;
+			}
+			@media (prefers-color-scheme: dark) {
+				:root {
+					--bg: #0f0f0f;
+					--fg: #f2f2f2;
+					--muted: #9a9a9a;
+				}
+			}
+			* { margin: 0; box-sizing: border-box; }
+			html, body { height: 100%; }
+			body {
+				display: grid;
+				place-items: center;
+				padding: 24px;
+				background: var(--bg);
+				color: var(--fg);
+				font-family: var(--font-body);
+				text-align: center;
+			}
+			h1 { font-family: var(--font-heading); font-size: clamp(2rem, 6vw, 3.25rem); font-weight: 600; letter-spacing: -0.02em; }
+			p { margin-top: 0.75rem; color: var(--muted); font-size: 1.05rem; }
+		</style>
+	</head>
+	<body>
+		<main>
+			<h1>Michael Hong</h1>
+			<p>This site is under construction.</p>
+		</main>
+	</body>
+</html>
