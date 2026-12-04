@@ -1,0 +1,73 @@
+---
+import { getCollection } from 'astro:content';
+import FormattedDate from '../../components/FormattedDate.astro';
+import Site from '../../layouts/Site.astro';
+
+const posts = (await getCollection('blog')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<Site title={{ en: 'Writing — Michael Hong', zh: '文章 — 洪致嘉' }} description="Writing by Michael Hong.">
+	<div class="blog">
+		<h1>
+			<span class="i18n" lang="en">writing</span>
+			<span class="i18n" lang="zh-Hans">文章</span>
+		</h1>
+
+		{
+			posts.length > 0 ? (
+				<ul>
+					{posts.map((post) => (
+						<li>
+							<a href={`/blog/${post.id}/`}>{post.data.title}</a>
+							<FormattedDate date={post.data.pubDate} />
+						</li>
+					))}
+				</ul>
+			) : (
+				<p class="empty">
+					<span class="i18n" lang="en">nothing yet.</span>
+					<span class="i18n" lang="zh-Hans">暂无文章。</span>
+				</p>
+			)
+		}
+
+		<a class="back" href="/">
+			<span class="i18n" lang="en">← home</span>
+			<span class="i18n" lang="zh-Hans">← 首页</span>
+		</a>
+	</div>
+</Site>
+
+<style>
+	.blog {
+		width: min(100%, 60ch);
+	}
+	ul {
+		list-style: none;
+		padding: 0;
+		margin-top: 2rem;
+		display: grid;
+		gap: 1rem;
+	}
+	li {
+		display: grid;
+		gap: 0.15rem;
+	}
+	time,
+	.empty {
+		color: var(--ink-soft);
+	}
+	time {
+		font-size: 0.85em;
+	}
+	.empty {
+		margin-top: 1.25rem;
+	}
+	.back {
+		display: inline-block;
+		margin-top: 2.5rem;
+		font-size: 0.9em;
+	}
+</style>

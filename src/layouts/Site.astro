@@ -1,0 +1,209 @@
+---
+// Shared page shell: fonts, paper background, and the English / 简体中文 toggle.
+//
+// Bilingual content: wrap each language's version in an element with
+// class="i18n" and lang="en" or lang="zh-Hans". Only the active language is shown.
+import { Font, getImage } from 'astro:assets';
+import desktopBg from '../assets/backgrounds/desktop-default.jpg';
+import mobileBg from '../assets/backgrounds/mobile-default.jpg';
+
+interface Props {
+	title: { en: string; zh: string };
+	description: string;
+}
+
+const { title, description } = Astro.props;
+
+const [bgDesktop, bgMobile] = await Promise.all([
+	getImage({ src: desktopBg, format: 'webp', quality: 80 }),
+	getImage({ src: mobileBg, format: 'webp', quality: 80 }),
+]);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="color-scheme" content="light" />
+		<title>{title.en}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="alternate" type="application/rss+xml" title={title.en} href="/rss.xml" />
+		<Font cssVariable="--font-body" preload={[{ style: 'normal', subset: 'latin' }]} />
+		<Font cssVariable="--font-heading" preload={[{ style: 'normal', subset: 'latin' }]} />
+		<Font cssVariable="--font-zh-heading" />
+		<Font cssVariable="--font-zh-body" />
+		<link rel="preload" as="image" href={bgDesktop.src} media="(orientation: landscape)" />
+		<link rel="preload" as="image" href={bgMobile.src} media="(orientation: portrait)" />
+
+		<!-- Pick the language before first paint so there's no flash of the wrong one.
+		     ?lang=zh or ?lang=en in the URL wins (handy for sharing); otherwise the saved choice. -->
+		<script is:inline define:vars={{ titles: title }}>
+			window.__titles = titles;
+			let lang = null;
+			const param = new URLSearchParams(location.search).get('lang');
+			if (param === 'zh' || param === 'en') {
+				lang = param === 'zh' ? 'zh-Hans' : 'en';
+				try {
+					localStorage.setItem('lang', lang);
+				} catch {}
+			} else {
+				try {
+					lang = localStorage.getItem('lang');
+				} catch {}
+			}
+			if (lang === 'zh-Hans') {
+				document.documentElement.lang = 'zh-Hans';
+				document.title = titles.zh;
+			}
+		</script>
+
+		<style define:vars={{ bgDesktop: `url(${bgDesktop.src})`, bgMobile: `url(${bgMobile.src})` }}>
+			:root {
+				--ink: #1d1c1a;
+				--ink-soft: #4a4844;
+				--paper: #f4f2ee;
+			}
+		</style>
+	</head>
+	<body>
+		<button class="lang-toggle" type="button" id="lang-toggle">
+			<!-- Outer span: which mode shows it. Inner span: the language the label is written in. -->
+			<span class="i18n" lang="en"><span class="label-zh" lang="zh-Hans">中文</span></span>
+			<span class="i18n" lang="zh-Hans"><span class="label-en" lang="en">EN</span></span>
+		</button>
+		<main>
+			<slot />
+		</main>
+
+		<script is:inline>
+			document.getElementById('lang-toggle').addEventListener('click', () => {
+				const next = document.documentElement.lang === 'zh-Hans' ? 'en' : 'zh-Hans';
+				document.documentElement.lang = next;
+				document.title = next === 'zh-Hans' ? window.__titles.zh : window.__titles.en;
+				try {
+					localStorage.setItem('lang', next);
+				} catch {}
+			});
+		</script>
+	</body>
+</html>
+
+<style is:global>
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+		margin: 0;
+	}
+
+	html {
+		color-scheme: light;
+		-webkit-text-size-adjust: 100%;
+	}
+
+	body {
+		min-height: 100vh;
+		min-height: 100dvh;
+		display: grid;
+		place-items: center;
+		padding: 4.5rem 1.5rem;
+		background-color: var(--paper);
+		color: var(--ink);
+		font-family: var(--font-body);
+		font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.25rem);
+		line-height: 1.6;
+		text-align: center;
+		-webkit-font-smoothing: antialiased;
+	}
+
+	/* Paper background. A fixed pseudo-element instead of background-attachment: fixed,
+	   which iOS Safari doesn't support. */
+	body::before {
+		content: '';
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		background: var(--paper) var(--bgDesktop) center / cover no-repeat;
+	}
+	@media (orientation: portrait) {
+		body::before {
+			background-image: var(--bgMobile);
+		}
+	}
+
+	h1 {
+		font-family: var(--font-heading);
+		font-weight: 500;
+		font-size: clamp(2.5rem, 1.6rem + 4vw, 4.25rem);
+		line-height: 1.1;
+		letter-spacing: -0.02em;
+	}
+
+	a {
+		color: inherit;
+		text-decoration-line: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.2em;
+		text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+		transition: text-decoration-color 0.15s;
+	}
+	a:hover {
+		text-decoration-color: currentColor;
+	}
+	:focus-visible {
+		outline: 2px solid var(--ink);
+		outline-offset: 3px;
+		border-radius: 2px;
+	}
+
+	/* --- Language switching --- */
+	html:not([lang='zh-Hans']) .i18n[lang='zh-Hans'],
+	html[lang='zh-Hans'] .i18n[lang='en'] {
+		display: none;
+	}
+	html[lang='zh-Hans'] body {
+		font-family: var(--font-zh-body);
+	}
+	html[lang='zh-Hans'] h1 {
+		font-family: var(--font-zh-heading);
+		font-weight: 400;
+		letter-spacing: 0.02em;
+	}
+
+	.lang-toggle {
+		position: fixed;
+		top: max(1rem, env(safe-area-inset-top));
+		right: max(1rem, env(safe-area-inset-right));
+		min-width: 44px;
+		min-height: 44px;
+		padding: 0 0.9rem;
+		border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--paper) 70%, transparent);
+		-webkit-backdrop-filter: blur(6px);
+		backdrop-filter: blur(6px);
+		color: var(--ink);
+		font-size: 0.875rem;
+		cursor: pointer;
+	}
+	.lang-toggle:hover {
+		border-color: var(--ink);
+	}
+	/* Each label is set in its own language's font. */
+	.lang-toggle .label-zh {
+		font-family: var(--font-zh-body);
+	}
+	.lang-toggle .label-en {
+		font-family: var(--font-body);
+		letter-spacing: 0.05em;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		* {
+			transition: none !important;
+		}
+	}
+</style>
