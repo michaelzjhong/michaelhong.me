@@ -32,7 +32,8 @@ const { title, description, image = FallbackImage } = Astro.props;
 />
 <meta name="generator" content={Astro.generator} />
 
-<Font cssVariable="--font-atkinson" preload />
+<Font cssVariable="--font-body" preload={[{ style: 'normal', subset: 'latin' }]} />
+<Font cssVariable="--font-heading" preload={[{ style: 'normal', subset: 'latin' }]} />
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />

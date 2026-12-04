@@ -10,26 +10,24 @@ export default defineConfig({
 	integrations: [mdx(), sitemap()],
 	fonts: [
 		{
-			provider: fontProviders.local(),
-			name: 'Atkinson',
-			cssVariable: '--font-atkinson',
-			fallbacks: ['sans-serif'],
-			options: {
-				variants: [
-					{
-						src: ['./src/assets/fonts/atkinson-regular.woff'],
-						weight: 400,
-						style: 'normal',
-						display: 'swap',
-					},
-					{
-						src: ['./src/assets/fonts/atkinson-bold.woff'],
-						weight: 700,
-						style: 'normal',
-						display: 'swap',
-					},
-				],
-			},
+			// Body text. Downloaded at build time and self-hosted from michaelhong.me.
+			provider: fontProviders.google(),
+			name: 'Plus Jakarta Sans',
+			cssVariable: '--font-body',
+			weights: ['200 800'],
+			styles: ['normal', 'italic'],
+			subsets: ['latin', 'latin-ext'],
+			fallbacks: ['system-ui', 'sans-serif'],
+		},
+		{
+			// Headings.
+			provider: fontProviders.google(),
+			name: 'Fraunces',
+			cssVariable: '--font-heading',
+			weights: ['100 900'],
+			styles: ['normal', 'italic'],
+			subsets: ['latin', 'latin-ext'],
+			fallbacks: ['Georgia', 'serif'],
 		},
 	],
 });
